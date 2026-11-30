@@ -1,0 +1,1 @@
+<resources><style name="Theme.PricePulse" parent="android:Theme.Material.NoActionBar"><item name="android:windowBackground">#0B111B</item><item name="android:statusBarColor">#0B111B</item><item name="android:navigationBarColor">#0B111B</item><item name="android:windowLightStatusBar">false</item><item name="android:windowLightNavigationBar">false</item></style></resources>
