@@ -1,47 +1,15 @@
-package com.adrian.pricepulse
-
-import android.content.Intent
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.LaunchedEffect
-import kotlinx.coroutines.delay
-import com.adrian.pricepulse.ui.theme.PulseIntro
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import com.adrian.pricepulse.notifications.NotificationHelper
-import com.adrian.pricepulse.work.DailySummaryWorker
-import com.adrian.pricepulse.ui.home.HomeScreen
-import com.adrian.pricepulse.ui.theme.PricePulseTheme
-
-class MainActivity : ComponentActivity() {
-
-    private var openHistoryProductId by mutableLongStateOf(0L)
-    private var sharedUrl by mutableStateOf<String?>(null)
-
-    override fun attachBaseContext(newBase: android.content.Context) {
-        val language = newBase.getSharedPreferences("ui", android.content.Context.MODE_PRIVATE).getString("language", "ro") ?: "ro"
-        val config = android.content.res.Configuration(newBase.resources.configuration)
-        config.setLocale(java.util.Locale.forLanguageTag(language))
-        super.attachBaseContext(newBase.createConfigurationContext(config))
-    }
-
-    fun setAppLanguage(language: String) {
         getSharedPreferences("ui", MODE_PRIVATE).edit().putString("language", language).apply()
         recreate()
     }
 
-    private var amoled by mutableStateOf(false)
+    private var amoledEnabled by mutableStateOf(false)
     fun setAmoled(enabled: Boolean) {
         getSharedPreferences("ui", MODE_PRIVATE).edit().putBoolean("amoled", enabled).apply()
-        amoled = enabled
+        amoledEnabled = enabled
         updateSystemBars()
     }
     private fun updateSystemBars() {
-        val color = if (amoled) android.graphics.Color.BLACK else android.graphics.Color.rgb(11,17,27)
+        val color = if (amoledEnabled) android.graphics.Color.BLACK else android.graphics.Color.rgb(11,17,27)
         window.statusBarColor = color
         window.navigationBarColor = color
     }
@@ -91,13 +59,13 @@ class MainActivity : ComponentActivity() {
         openHistoryProductId = extractHistoryProductId(intent)
         sharedUrl = extractSharedUrl(intent)
 
-        amoled = getSharedPreferences("ui", MODE_PRIVATE).getBoolean("amoled", false)
+        amoledEnabled = getSharedPreferences("ui", MODE_PRIVATE).getBoolean("amoled", false)
         updateSystemBars()
         DailySummaryWorker.schedule(applicationContext)
         unlocked = !getSharedPreferences("ui", MODE_PRIVATE).getBoolean("lock", false)
         
         setContent {
-            PricePulseTheme(amoled = amoled) {
+            PricePulseTheme(amoled = amoledEnabled) {
                 var intro by remember { mutableStateOf(savedInstanceState == null && sharedUrl == null && openHistoryProductId == 0L && (android.os.Build.VERSION.SDK_INT < 26 || android.animation.ValueAnimator.areAnimatorsEnabled())) }
                 LaunchedEffect(Unit) { if (intro) { delay(4000); intro = false } }
                 if (!unlocked) androidx.compose.material3.Surface { androidx.compose.material3.Text("PricePulse 🔒") } else if (intro) PulseIntro() else HomeScreen(
