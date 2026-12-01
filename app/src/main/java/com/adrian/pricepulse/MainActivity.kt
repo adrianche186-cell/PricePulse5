@@ -1,3 +1,35 @@
+package com.adrian.pricepulse
+
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
+import com.adrian.pricepulse.ui.theme.PulseIntro
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.adrian.pricepulse.notifications.NotificationHelper
+import com.adrian.pricepulse.work.DailySummaryWorker
+import com.adrian.pricepulse.ui.home.HomeScreen
+import com.adrian.pricepulse.ui.theme.PricePulseTheme
+
+class MainActivity : ComponentActivity() {
+
+    private var openHistoryProductId by mutableLongStateOf(0L)
+    private var sharedUrl by mutableStateOf<String?>(null)
+
+    override fun attachBaseContext(newBase: android.content.Context) {
+        val language = newBase.getSharedPreferences("ui", android.content.Context.MODE_PRIVATE).getString("language", "ro") ?: "ro"
+        val config = android.content.res.Configuration(newBase.resources.configuration)
+        config.setLocale(java.util.Locale.forLanguageTag(language))
+        super.attachBaseContext(newBase.createConfigurationContext(config))
+    }
+
+    fun setAppLanguage(language: String) {
         getSharedPreferences("ui", MODE_PRIVATE).edit().putString("language", language).apply()
         recreate()
     }
